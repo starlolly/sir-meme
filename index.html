@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Kedi Sürprizi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: white;
+            font-family: 'Press Start 2P', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        .container { text-align: center; position: relative; }
+        
+        /* Soluktan netleşme (Fade-in) Efekti */
+        .fade-in-effect {
+            animation: fadeIn 1.5s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .speech-bubble {
+            background: white;
+            color: black;
+            padding: 15px;
+            border: 4px solid black;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: none; /* Başta gizli */
+        }
+        .character-img {
+            width: 300px;
+            border: 6px solid #fff;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: pixelated;
+        }
+        .btn-container { margin-top: 20px; display: none; } /* Başta gizli */
+        
+        /* Standart Piksel Butonlar (YES/NO) */
+        .pixel-btn {
+            font-family: 'Press Start 2P', monospace;
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 16px;
+            border: 4px solid #fff;
+            background-color: #000;
+            color: #fff;
+            cursor: pointer;
+        }
+        .pixel-btn:hover { background-color: #fff; color: #000; }
+        
+        /* ÖZEL KUTU: Koyu Pembe Zeminli OPEN Butonu */
+        .pink-btn {
+            font-family: 'Press Start 2P', monospace;
+            padding: 12px 24px;
+            margin: 10px;
+            font-size: 16px;
+            border: 4px solid #fff;
+            background-color: #c71585; 
+            color: #fff;               
+            cursor: pointer;
+            box-shadow: 0 4px 0 #8b008b; 
+        }
+        .pink-btn:hover { 
+            background-color: #ff1493; 
+        }
+        .pink-btn:active {
+            transform: translateY(4px); 
+            box-shadow: none;
+        }
+
+        #video-screen {
+            display: none;
+            position: fixed;
+            top:0; left:0; width:100vw; height:100vh;
+            object-fit: cover;
+        }
+        
+        /* Giriş Ekranı Alanı */
+        #intro-stage {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <video id="video-screen" src="assets/video.mp4"></video>
+
+    <div class="container fade-in-effect" id="intro-stage">
+        <img src="assets/giris.jpg" class="character-img" id="intro-img">
+        <div style="margin-top: 25px;">
+            <button class="pink-btn" id="open-btn" onclick="pressOpen()">OPEN</button>
+        </div>
+    </div>
+
+    <div class="container" id="main-stage" style="display: none;">
+        <div class="speech-bubble" id="bubble">apologize me?</div>
+        <img src="assets/ilk-gorsel.png" class="character-img" id="main-img">
+
+        <div class="btn-container" id="buttons">
+            <button class="pixel-btn" id="yes-btn" onclick="pressYes()">YES</button>
+            <button class="pixel-btn" id="no-btn" onclick="pressNo()">NO</button>
+        </div>
+    </div>
+
+    <audio id="snd-mesaj" src="assets/mesaj-ses.mp3" preload="auto"></audio>
+    <audio id="snd-kirilma" src="assets/vurma-kirilma.mp3" preload="auto"></audio>
+    <audio id="snd-muzik" src="assets/evet-muzik.mp3" preload="auto"></audio>
+
+    <script>
+        function pressOpen() {
+            // Giriş ekranını hemen kapat ve ana ekranı (kedi görseli dahil) ANINDA aç
+            document.getElementById('intro-stage').style.display = 'none';
+            document.getElementById('intro-stage').classList.remove('fade-in-effect');
+            document.getElementById('main-stage').style.display = 'block';
+            
+            // İlk görsel açıldıktan tam 1 saniye sonra konuşma balonu ve YES/NO butonları gelir
+            setTimeout(() => {
+                document.getElementById('bubble').style.display = 'block';
+                document.getElementById('buttons').style.display = 'block';
+                
+                // Arka planda mesaj sesini çalmayı dene
+                let msgSound = document.getElementById('snd-mesaj');
+                if (msgSound) {
+                    msgSound.play().catch(e => {
+                        console.log("Tarayıcı politikası nedeniyle ilk ses engellendi, sorun değil.");
+                    });
+                }
+            }, 1000);
+        }
+
+        function pressNo() {
+            let krSound = document.getElementById('snd-kirilma');
+            if (krSound) { krSound.play().catch(e => {}); }
+            
+            document.getElementById('main-img').src = 'assets/no-gif.gif';
+            document.getElementById('bubble').style.display = 'none';
+            document.getElementById('buttons').style.display = 'none';
+
+            setTimeout(() => {
+                document.getElementById('main-img').src = 'assets/ilk-gorsel.png';
+                document.getElementById('bubble').style.display = 'block';
+                document.getElementById('buttons').style.display = 'block';
+                document.getElementById('no-btn').style.display = 'none'; 
+            }, 3000); 
+        }
+
+        function pressYes() {
+            document.getElementById('main-stage').style.display = 'none';
+            let video = document.getElementById('video-screen');
+            let muzik = document.getElementById('snd-muzik');
+            
+            video.style.display = 'block';
+            video.play().catch(e => {});
+            if (muzik) { muzik.play().catch(e => {}); }
+
+            video.onended = function() {
+                video.style.display = 'none';
+                if (muzik) {
+                    muzik.pause();
+                    muzik.currentTime = 0;
+                }
+                
+                let introStage = document.getElementById('intro-stage');
+                introStage.style.display = 'block';
+                introStage.classList.add('fade-in-effect');
+                
+                document.getElementById('main-stage').style.display = 'none';
+                document.getElementById('bubble').style.display = 'none';
+                document.getElementById('buttons').style.display = 'none';
+                document.getElementById('no-btn').style.display = 'inline-block';
+                document.getElementById('yes-btn').style.display = 'inline-block';
+                document.getElementById('main-img').src = 'assets/ilk-gorsel.png';
+            };
+        }
+    </script>
+</body>
+</html>
